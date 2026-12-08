@@ -11,12 +11,13 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AiChatService, ChatMessage, WorkFilterKey } from '../../services/ai-chat.service';
 
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.scss']
 })
@@ -36,10 +37,10 @@ export class ChatComponent implements AfterViewChecked {
   @ViewChildren('chatBody') chatBodies?: QueryList<ElementRef<HTMLElement>>;
 
   suggestedPrompts = [
-    'Show design systems work',
-    'Healthcare UX projects',
-    'AI workflow examples',
-    'What does Robert do outside work?'
+    'AI design systems',
+    'Design systems work',
+    'Healthcare UX',
+    'Outside work'
   ];
 
   constructor(private aiService: AiChatService) {
@@ -87,12 +88,17 @@ export class ChatComponent implements AfterViewChecked {
 
     this.aiService.getAiResponse(prompt).subscribe({
       next: (response: string) => {
-        const shouldMapWork = !intent.restricted && intent.relatedProjectIds.length > 0;
+        const shouldMapWork = !intent.caseStudyFragment && !intent.restricted && intent.relatedProjectIds.length > 0;
         const shouldAnnounceMap = this.mode === 'hero' && shouldMapWork;
         const assistantReply = shouldAnnounceMap ? `${response} I'll pull up the most relevant work examples now.` : response;
 
         setTimeout(() => {
-          this.aiService.addMessage({ role: 'assistant', content: assistantReply, action: intent.action });
+          this.aiService.addMessage({
+            role: 'assistant',
+            content: assistantReply,
+            action: intent.action,
+            caseStudyFragment: intent.caseStudyFragment
+          });
           this.loading = false;
           this.scrollChatToBottom();
 

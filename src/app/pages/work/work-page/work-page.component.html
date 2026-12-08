@@ -1,6 +1,4 @@
-<main class="work-page" [class.embedded]="embedded">
-  <div class="work-bg" aria-hidden="true"></div>
-
+<section class="work-page" [class.embedded]="embedded" [attr.role]="embedded ? null : 'main'">
   <header class="work-header" *ngIf="!embedded">
     <a class="back-home" routerLink="/" aria-label="Back to home">
       <span class="back-arrow">←</span>
@@ -11,20 +9,17 @@
     </a>
   </header>
 
-  <section class="work-intro" [class.embedded-intro]="embedded">
-    <p class="eyebrow">Work Catalogue</p>
-    <h1>Persona-driven UI and product execution across enterprise teams.</h1>
-    <p>
-      Ask the portfolio AI anything about Robert's work or background. It will only answer career + personal profile
-      questions and will map your prompt to relevant work examples.
-    </p>
-  </section>
+  <header class="work-intro">
+    <h1 *ngIf="!embedded">Selected work</h1>
+    <h2 *ngIf="embedded">Selected work</h2>
+  </header>
 
   <section class="filter-bar" aria-label="Work filters">
     <button
       type="button"
       *ngFor="let option of filterOptions"
       [class.is-active]="activeFilter === option.key"
+      [attr.aria-pressed]="activeFilter === option.key"
       (click)="setFilter(option.key)"
     >
       {{ option.label }}
@@ -41,7 +36,13 @@
             (click)="openModal(entry, activeImageIndexByEntryId[entry.id] ?? 0)"
             [attr.aria-label]="'Open larger image for ' + entry.company"
           >
-            <img class="hero-shot" [src]="getActiveImage(entry)" [alt]="entry.company + ' UI example'" />
+            <img
+              class="hero-shot"
+              [src]="getActiveImage(entry)"
+              [alt]="entry.company + ' UI example'"
+              loading="lazy"
+              decoding="async"
+            />
           </button>
 
           <div class="thumb-grid">
@@ -53,14 +54,15 @@
               (click)="setActiveImage(entry, imageIndex)"
               [attr.aria-label]="'Show image ' + (imageIndex + 1) + ' for ' + entry.company"
             >
-              <img [src]="image" [alt]="entry.company + ' additional UI ' + (imageIndex + 1)" />
+              <img [src]="image" alt="" loading="lazy" decoding="async" />
             </button>
           </div>
         </div>
 
         <div class="work-content">
           <p class="entry-category">{{ entry.category }}</p>
-          <h2>{{ entry.company }}</h2>
+          <h2 *ngIf="!embedded">{{ entry.company }}</h2>
+          <h3 *ngIf="embedded">{{ entry.company }}</h3>
           <p class="entry-title">{{ entry.title }}</p>
           <p class="entry-role">{{ entry.role }} | {{ entry.timeframe }}</p>
           <p class="entry-summary">{{ entry.summary }}</p>
@@ -78,7 +80,14 @@
     </aside>
   </section>
 
-  <div class="gallery-modal" *ngIf="modalEntryId !== null" (click)="closeModal()" role="dialog" aria-modal="true">
+  <div
+    class="gallery-modal"
+    *ngIf="modalEntryId !== null"
+    (click)="closeModal()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="getModalCompany() + ' image gallery'"
+  >
     <div class="gallery-dialog" (click)="$event.stopPropagation()">
       <button type="button" class="modal-close" (click)="closeModal()" aria-label="Close image viewer">✕</button>
 
@@ -93,4 +102,4 @@
       </button>
     </div>
   </div>
-</main>
+</section>

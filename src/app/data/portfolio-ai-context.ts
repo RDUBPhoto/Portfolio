@@ -1,8 +1,10 @@
+import { AGENTIC_ERP_CASE_STUDY } from './agentic-erp-case-study';
+
 export const PORTFOLIO_AI_CONTEXT = {
   guardrailReply:
-    "I'm trained to talk only about Robert's career and personal background. Ask about his projects, UX process, design systems, AI workflows, or personal interests.",
+    'Ask me about my projects, UX process, design systems, AI workflows, or personal interests.',
   personalFactsReply:
-    'Outside of work Robert focuses on family life (married with 2 kids), golfing, high-speed off-roading, baseball, and travel across the U.S., Mexico, Canada, and more.',
+    "Outside work, I spend time with my family. I'm married with two kids, and I enjoy golf, high-speed off-roading, baseball, and traveling across the U.S., Mexico, and Canada.",
   personalKeywords: [
     'golf',
     'off-road',
@@ -29,7 +31,7 @@ export const PORTFOLIO_AI_CONTEXT = {
     'about robert'
   ],
   careerProfile: [
-    'Robert Wojtow is a UI/UX Designer, Front-End Developer, and Design Systems expert with 12+ years of experience across enterprise SaaS and regulated industries.',
+    'Robert Wojtow is a UI/UX Designer, Front-End Developer, and Design Systems expert with 15+ years of experience across enterprise SaaS and regulated industries.',
     'Professional summary: Senior Product Designer and UX Systems Lead focused on turning complex workflows into intuitive, scalable interfaces and rapidly translating Figma design into front-end code.',
     'Recent emphasis: AI-driven interaction design, onboarding automation, real-time dashboards, ServiceNow-integrated logic, and Angular implementation.',
     'VistaLumina / RiminiStreet (2025-present): Lead Senior Product Designer and UX Engineer for an AI-powered ERP in Angular 19+, reducing inventory tasks to 3 clicks or less through conversational UX.',
@@ -44,7 +46,7 @@ export const PORTFOLIO_AI_CONTEXT = {
     'DealerSocket (2013-2014): Sr. UI/UX Designer and Front-End Developer; led CRM redesign with responsive Angular/SCSS/Kendo implementation.',
     'MaintenanceNet/Cisco (2011-2013): UI/UX Designer and Front-End Developer for ServiceExchange quoting and contract workflow UX.',
     'Core strengths: persona development, journey mapping, usability testing, accessibility (WCAG/HIPAA), design system governance, tokenized theming, and design-to-code execution.',
-    'Technical stack: Angular (up to 19.2), TypeScript, JavaScript, HTML5, CSS3/SCSS, Storybook, Bootstrap, Material UI, Kendo UI, Chart.js, Power BI, Node.js.',
+    'Technical stack: Angular, React, TypeScript, JavaScript, HTML5, CSS3/SCSS, Storybook, Chromatic, Bootstrap, Material UI, Kendo UI, Chart.js, Power BI, Node.js.',
     'Tools: Figma (components/tokens/variables/Dev Mode), Adobe XD, Sketch, Axure, InVision, Miro, HotJar, CrazyEgg.',
     'Education: Bachelor of Fine Arts, The Illinois Institute of Art Chicago (GPA 3.8, 2000-2005).'
   ],
@@ -54,6 +56,35 @@ export const PORTFOLIO_AI_CONTEXT = {
     'Travel references include: Playa del Carmen, Cancun, Baja Mexico, California, Arizona, New Mexico, Texas, Ohio, New England down to Pennsylvania, Washington, NYC, Canada, Florida, North Carolina, Georgia, Louisiana, Alaska, Tennessee, Kentucky, Indiana, Colorado, Nevada, Nebraska, Michigan, Mississippi, Alabama.'
   ],
   faqAnswers: [
+    {
+      key: 'agentic-erp-design-systems',
+      keywords: [
+        'figma mcp',
+        'code connect',
+        'ai worker',
+        'chromatic',
+        'agentic erp',
+        'agentic app',
+        'erp demo',
+        '100 agentic',
+        '100 demo',
+        'three design systems',
+        '3 design systems',
+        'three product design systems',
+        '3 product design systems',
+        'agent guidelines',
+        'agent instructions',
+        'design system pipeline'
+      ],
+      matches: (prompt: string) =>
+        /\bmcp\b/.test(prompt) ||
+        (/\b(?:ai|agents?|agentic)\b/.test(prompt) &&
+          /\b(?:design systems?|component librar(?:y|ies))\b/.test(prompt)),
+      response: AGENTIC_ERP_CASE_STUDY.chatSummary,
+      filter: 'ai-workflows',
+      relatedProjectIds: ['rimini'],
+      caseStudyFragment: AGENTIC_ERP_CASE_STUDY.fragment
+    },
     {
       key: 'work-style',
       keywords: [
@@ -65,7 +96,7 @@ export const PORTFOLIO_AI_CONTEXT = {
         'collaborative'
       ],
       response:
-        'Robert is known as a calm, high-ownership teammate who bridges UX, product, and engineering without handoff friction. He listens first, frames problems clearly, and then drives practical decisions that teams can ship. Partners value him for raising quality while keeping momentum, especially in complex, high-pressure enterprise environments.',
+        'I listen first, define the problem with the team, and help turn it into decisions we can ship. I work closely with product and engineering so design decisions carry through to the release, even when the work is complex or the deadline is tight.',
       filter: 'all',
       relatedProjectIds: ['rimini', 'teradata', 'bd', 'servicenow']
     },
@@ -79,9 +110,10 @@ export const PORTFOLIO_AI_CONTEXT = {
         'what did he do with design systems'
       ],
       response:
-        'His biggest design systems wins include leading multi-brand token architectures at Teradata and BD, standardizing reusable Angular component libraries, and tightening design-to-code consistency across distributed teams. At enterprise scale, this reduced UI duplication, improved accessibility alignment, and accelerated delivery across many product surfaces.',
+        'I led multi-brand token architecture at Teradata and BD, and my component work spans Angular and React. In my latest work, I connected three product libraries to AI workers through Figma MCP, Code Connect, and the guidelines I wrote for using them.',
       filter: 'design-systems',
-      relatedProjectIds: ['teradata', 'bd', 'rimini']
+      relatedProjectIds: ['teradata', 'bd', 'rimini'],
+      caseStudyFragment: AGENTIC_ERP_CASE_STUDY.fragment
     },
     {
       key: 'engineering-partnership',
@@ -93,7 +125,7 @@ export const PORTFOLIO_AI_CONTEXT = {
         'design to dev handoff'
       ],
       response:
-        'Robert partners with engineering through shared artifacts and shared accountability: tokenized foundations, reusable component specs, Storybook-ready patterns, and implementation checkpoints built into delivery. He translates UX intent into production-ready detail, aligns early on technical constraints, and stays hands-on through release so quality survives handoff.',
+        'I bring engineering in early to agree on technical constraints, tokens, and reusable component specs. We review implementations in Storybook, and I stay involved through release to make sure the details work in practice.',
       filter: 'angular-front-end',
       relatedProjectIds: ['teradata', 'bd', 'servicenow', 'dealersocket']
     }

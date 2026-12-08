@@ -5,55 +5,76 @@
   [class.chat-shell-widget]="mode === 'widget'"
 >
   <header class="chat-header">
-    <h2>Ask my portfolio AI</h2>
+    <i class="bi bi-chat-text" aria-hidden="true"></i>
+    <h2>Ask about my work</h2>
   </header>
 
-  <ng-container *ngIf="mode === 'hero'; else dockLayout">
-    <div #chatBody class="chat-body hero-chat-body" [class.has-messages]="messages.length > 0">
-      <article *ngIf="messages.length === 0 && !loading" class="empty-chat-welcome" aria-label="Portfolio AI welcome">
-        <strong>Welcome to my portfolio site.</strong>
-        <span>Tell me what you want to know about my UX work, design systems, AI workflows, or background.</span>
-      </article>
+  <div #chatBody class="chat-body" [class.has-messages]="messages.length > 0" role="log" aria-label="Portfolio conversation">
+    <article *ngIf="messages.length === 0 && !loading" class="empty-chat-welcome">
+      <strong>Welcome to my portfolio.</strong>
+      <span>Ask me about my projects, design systems, or how I use AI in my work.</span>
+    </article>
 
-      <article
-        *ngFor="let message of messages"
-        class="message"
-        [class.user]="message.role === 'user'"
-        [class.assistant]="message.role === 'assistant'"
+    <article
+      *ngFor="let message of messages"
+      class="message"
+      [class.user]="message.role === 'user'"
+    >
+      <span>{{ message.content }}</span>
+      <a
+        *ngIf="message.caseStudyFragment"
+        class="message-action-link"
+        routerLink="/"
+        [fragment]="message.caseStudyFragment"
       >
-        <span>{{ message.content }}</span>
-        <button
-          *ngIf="message.role === 'assistant' && message.action"
-          type="button"
-          class="message-action-link"
-          (click)="runMessageAction(message)"
-        >
-          {{ message.action.label }}
-        </button>
-      </article>
+        Read the AI design systems case study
+      </a>
+      <ng-container *ngIf="message.action as action">
+        <a *ngIf="mode === 'dock'; else showWork" class="message-action-link" routerLink="/work" [queryParams]="{ filter: action.filter }">
+          {{ action.label }}
+        </a>
+        <ng-template #showWork>
+          <button type="button" class="message-action-link" (click)="runMessageAction(message)">
+            {{ action.label }}
+          </button>
+        </ng-template>
+      </ng-container>
+    </article>
 
-      <article *ngIf="loading" class="message assistant thinking" aria-live="polite">
-        <span class="thinking-label">Thinking through Robert's work</span>
-        <span class="typing" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-      </article>
-    </div>
+    <article *ngIf="loading" class="message thinking">
+      <span>Thinking</span>
+      <span class="typing" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+    </article>
+  </div>
 
-    <form class="prompt-wrap" (submit)="sendMessage(); $event.preventDefault()">
+  <ng-container *ngIf="mode === 'hero'; else dockControls">
+    <ng-container *ngTemplateOutlet="promptForm"></ng-container>
+    <ng-container *ngTemplateOutlet="suggestions"></ng-container>
+  </ng-container>
+
+  <ng-template #dockControls>
+    <ng-container *ngTemplateOutlet="suggestions"></ng-container>
+    <ng-container *ngTemplateOutlet="promptForm"></ng-container>
+  </ng-template>
+
+  <ng-template #promptForm>
+    <form class="prompt-wrap" (ngSubmit)="sendMessage()">
       <input
         type="text"
         [(ngModel)]="userInput"
         name="prompt"
-        placeholder="Ask something like ‘Show me your healthcare UX case studies.’"
-        (keyup.enter)="sendMessage()"
+        placeholder="Ask a question..."
         [disabled]="loading"
         aria-label="Ask portfolio assistant"
       />
       <button type="submit" [disabled]="loading || !userInput.trim()">Ask</button>
     </form>
+  </ng-template>
 
-    <div class="suggestions suggestions-stack">
+  <ng-template #suggestions>
+    <div class="suggestions">
       <button
         *ngFor="let prompt of suggestedPrompts"
         (click)="usePrompt(prompt)"
@@ -63,62 +84,5 @@
         {{ prompt }}
       </button>
     </div>
-  </ng-container>
-
-  <ng-template #dockLayout>
-    <div #chatBody class="chat-body" [class.has-messages]="messages.length > 0">
-      <article *ngIf="messages.length === 0 && !loading" class="empty-chat-welcome compact" aria-label="Portfolio AI welcome">
-        <strong>Welcome to my portfolio site.</strong>
-        <span>Ask me about my projects, UX process, design systems, or AI workflow experience.</span>
-      </article>
-
-      <article
-        *ngFor="let message of messages"
-        class="message"
-        [class.user]="message.role === 'user'"
-        [class.assistant]="message.role === 'assistant'"
-      >
-        <span>{{ message.content }}</span>
-        <button
-          *ngIf="message.role === 'assistant' && message.action"
-          type="button"
-          class="message-action-link"
-          (click)="runMessageAction(message)"
-        >
-          {{ message.action.label }}
-        </button>
-      </article>
-
-      <article *ngIf="loading" class="message assistant thinking" aria-live="polite">
-        <span class="thinking-label">Thinking through Robert's work</span>
-        <span class="typing" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-      </article>
-    </div>
-
-    <div class="suggestions suggestions-dock">
-      <button
-        *ngFor="let prompt of suggestedPrompts"
-        (click)="usePrompt(prompt)"
-        [disabled]="loading"
-        type="button"
-      >
-        {{ prompt }}
-      </button>
-    </div>
-
-    <form class="prompt-wrap prompt-wrap-dock" (submit)="sendMessage(); $event.preventDefault()">
-      <input
-        type="text"
-        [(ngModel)]="userInput"
-        name="promptDock"
-        placeholder="Ask a follow-up question..."
-        (keyup.enter)="sendMessage()"
-        [disabled]="loading"
-        aria-label="Ask portfolio assistant"
-      />
-      <button type="submit" [disabled]="loading || !userInput.trim()">Ask</button>
-    </form>
   </ng-template>
 </section>

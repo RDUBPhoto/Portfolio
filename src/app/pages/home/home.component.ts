@@ -1,7 +1,6 @@
 import { AfterViewInit, Component, ElementRef, HostListener, ViewChild } from '@angular/core';
 import { ChatComponent } from '../../components/chat/chat.component';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { WorkPageComponent } from '../work/work-page/work-page.component';
 import { WorkFilterKey } from '../../services/ai-chat.service';
 import { FormsModule } from '@angular/forms';
@@ -9,26 +8,25 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { catchError } from 'rxjs/operators';
 import { throwError, Observable } from 'rxjs';
+import { AGENTIC_ERP_CASE_STUDY } from '../../data/agentic-erp-case-study';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ChatComponent, WorkPageComponent],
+  imports: [CommonModule, FormsModule, ChatComponent, WorkPageComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements AfterViewInit {
   @ViewChild('workCatalogueSection') workCatalogueSection?: ElementRef<HTMLElement>;
-  @ViewChild('designProofSection') designProofSection?: ElementRef<HTMLElement>;
-  @ViewChild('caseStudiesSection') caseStudiesSection?: ElementRef<HTMLElement>;
-  @ViewChild('contactSection') contactSection?: ElementRef<HTMLElement>;
 
   readonly currentYear = new Date().getFullYear();
+  readonly featuredStudy = AGENTIC_ERP_CASE_STUDY;
   selectedWorkFilter: WorkFilterKey | null = null;
   selectedPrompt = '';
   selectedAgentReply = '';
   mobileMenuOpen = false;
-  chatWidgetOpen = true;
+  chatWidgetOpen = window.matchMedia('(min-width: 1120px)').matches;
   showChatWidget = false;
   isSubmittingContact = false;
   contactStatus: 'idle' | 'success' | 'error' = 'idle';
@@ -48,24 +46,23 @@ export class HomeComponent implements AfterViewInit {
     { src: 'scroll-company-logos/VehicleSolutionsDealerSocket.svg', alt: 'Vehicle Solutions DealerSocket logo' },
     { src: 'scroll-company-logos/riministreet.svg', alt: 'Rimini Street logo' }
   ];
-  readonly loopingCompanyLogos = [...this.companyLogos, ...this.companyLogos];
   readonly designToCodeStages = [
     {
-      title: '1) Token Source in Figma',
-      description:
-        'Design tokens are authored and governed in Figma (variables/components), creating a single source of truth for spacing, typography, color, and states.',
+      title: 'Tokens in Figma',
+      description: 'I organized color, spacing, typography, and component states as Figma variables.',
+      alt: 'Figma variable collections with brand color modes',
       image: 'ui-examples/RiminiStreet-vistalumina/design system token examples/rimini-tokens.webp'
     },
     {
-      title: '2) Pipeline to Azure DevOps + GitHub',
-      description:
-        'Tokens are synced through a CI pipeline to source control so every product team consumes the same canonical values and change history.',
+      title: 'Sync to source control',
+      description: 'A CI pipeline synced the canonical token values and change history to source control.',
+      alt: 'Design token pipeline in Azure DevOps',
       image: 'ui-examples/RiminiStreet-vistalumina/design system token examples/design-tokens-pipeline-azure.webp'
     },
     {
-      title: '3) Angular Consumption at Scale',
-      description:
-        'Generated token outputs feed Angular styling/scaffolding so 25 projects stay visually consistent while still supporting product-level extension.',
+      title: 'Use tokens in Angular',
+      description: 'Angular projects consumed the generated styles and could extend them for product-specific needs.',
+      alt: 'Generated design token variables in VS Code',
       image: 'ui-examples/RiminiStreet-vistalumina/design system token examples/variables-vscode.webp'
     }
   ];
@@ -137,18 +134,17 @@ export class HomeComponent implements AfterViewInit {
   constructor(private http: HttpClient) {}
 
   ngAfterViewInit(): void {
-    this.syncChatWidgetVisibility();
+    requestAnimationFrame(() => this.syncChatWidgetVisibility());
   }
 
   onOpenWork(event: { prompt: string; filter: WorkFilterKey; response: string }): void {
-    this.chatWidgetOpen = true;
     this.showChatWidget = true;
     this.selectedWorkFilter = event.filter;
     this.selectedPrompt = event.prompt;
     this.selectedAgentReply = event.response;
 
     requestAnimationFrame(() => {
-      this.workCatalogueSection?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      this.workCatalogueSection?.nativeElement.scrollIntoView({ block: 'start' });
     });
   }
 
@@ -160,34 +156,9 @@ export class HomeComponent implements AfterViewInit {
     this.mobileMenuOpen = !this.mobileMenuOpen;
   }
 
+  @HostListener('document:keydown.escape')
   closeMobileMenu(): void {
     this.mobileMenuOpen = false;
-  }
-
-  scrollToSection(sectionId: 'top' | 'contact' | 'work-catalogue' | 'design-proof' | 'case-studies', event?: Event): void {
-    event?.preventDefault();
-    this.mobileMenuOpen = false;
-    const scroller = (document.scrollingElement || document.documentElement) as HTMLElement;
-
-    if (sectionId === 'top') {
-      scroller.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    const sectionMap: Record<'contact' | 'work-catalogue' | 'design-proof' | 'case-studies', HTMLElement | undefined> = {
-      'design-proof': this.designProofSection?.nativeElement,
-      'case-studies': this.caseStudiesSection?.nativeElement,
-      contact: this.contactSection?.nativeElement,
-      'work-catalogue': this.workCatalogueSection?.nativeElement
-    };
-
-    const target = sectionMap[sectionId as 'contact' | 'work-catalogue' | 'design-proof' | 'case-studies'];
-    if (!target) {
-      return;
-    }
-
-    const top = target.getBoundingClientRect().top + scroller.scrollTop - 20;
-    scroller.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
   }
 
   submitContactForm(): void {

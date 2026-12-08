@@ -31,11 +31,10 @@ export class WorkPageComponent implements OnInit, OnChanges {
   @Input() externalAgentReply = '';
 
   activeFilter: WorkFilterKey = 'all';
-  agentReply =
-    'These are the related projects Robert has worked on. Ask about design systems, healthcare UX, AI workflows, Angular execution, or personal background.';
+  agentReply = '';
   queryPrompt = '';
 
-  activeImageIndexByEntryId: Record<string, number> = {};
+  activeImageIndexByEntryId: Partial<Record<string, number>> = {};
   modalEntryId: string | null = null;
   modalImageIndex = 0;
 
@@ -58,7 +57,7 @@ export class WorkPageComponent implements OnInit, OnChanges {
       title: 'AI ERP + Workflow Orchestration',
       role: 'Lead Senior Product Designer + UX Engineer',
       timeframe: '2025 - Present',
-      category: 'AI Product + Enterprise UX',
+      category: 'AI Products + Design Systems',
       summary:
         'Designed and built conversational ERP experiences that convert dense operations workflows into guided, role-aware actions for logistics, onboarding, and financial requests.',
       personaFocus:
@@ -336,10 +335,9 @@ export class WorkPageComponent implements OnInit, OnChanges {
       }
 
       this.activeFilter = this.isFilterKey(queryFilter) ? queryFilter : 'all';
-      this.agentReply =
-        this.activeFilter === 'all'
-          ? 'These are the related projects Robert has worked on. Ask for a focus area like design systems, healthcare UX, AI workflows, Angular, or personal background.'
-          : `Showing filtered work for ${this.filterOptions.find(option => option.key === this.activeFilter)?.label}.`;
+      this.agentReply = this.activeFilter === 'all'
+        ? ''
+        : `Showing filtered work for ${this.filterOptions.find(option => option.key === this.activeFilter)?.label}.`;
     });
   }
 

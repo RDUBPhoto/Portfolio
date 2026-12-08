@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { AGENTIC_ERP_CASE_STUDY } from '../data/agentic-erp-case-study';
 import { PORTFOLIO_AI_CONTEXT } from '../data/portfolio-ai-context';
 
 export type PortfolioIntent = {
@@ -7,6 +8,7 @@ export type PortfolioIntent = {
   relatedProjectIds: string[];
   response: string;
   restricted: boolean;
+  caseStudyFragment?: string;
   action?: {
     label: string;
     filter: WorkFilterKey;
@@ -28,6 +30,7 @@ export type WorkFilterKey =
 export type ChatMessage = {
   role: 'user' | 'assistant';
   content: string;
+  caseStudyFragment?: string;
   action?: {
     label: string;
     filter: WorkFilterKey;
@@ -67,12 +70,15 @@ export class AiChatService {
       };
     }
 
-    const faqMatch = PORTFOLIO_AI_CONTEXT.faqAnswers.find(item => this.matchesAny(input, item.keywords));
+    const faqMatch = PORTFOLIO_AI_CONTEXT.faqAnswers.find(item =>
+      this.matchesAny(input, item.keywords) || ('matches' in item && item.matches(input))
+    );
     if (faqMatch) {
       return {
         filter: faqMatch.filter,
         relatedProjectIds: [...faqMatch.relatedProjectIds],
         response: faqMatch.response,
+        caseStudyFragment: 'caseStudyFragment' in faqMatch ? faqMatch.caseStudyFragment : undefined,
         restricted: false
       };
     }
@@ -81,10 +87,10 @@ export class AiChatService {
       return {
         filter: 'all',
         relatedProjectIds: [],
-        response: `${this.personalFactsReply} If you want to see how he applies that mindset to shipped product work, click below and I will show you relevant examples.`,
+        response: this.personalFactsReply,
         restricted: false,
         action: {
-          label: 'Click here to view matching work',
+          label: 'See related work',
           filter: 'enterprise-platform',
           prompt: 'Show how Robert applies this mindset to cross-functional product delivery'
         }
@@ -96,7 +102,7 @@ export class AiChatService {
         filter: 'ai-workflows',
         relatedProjectIds: ['rimini'],
         response:
-          'At VistaLumina / RiminiStreet, Robert led senior product design and UX engineering for an AI-powered ERP in Angular 19+. The work included conversational UX, ServiceNow/SAP-connected workflows, AI onboarding, document intelligence for scanned and handwritten W-9s, and token-based design system foundations.',
+          'At VistaLumina / RiminiStreet, I led product design and UX engineering for an AI-powered ERP in Angular 19+. I worked on conversational UX, ServiceNow and SAP workflows, AI onboarding, document processing for scanned and handwritten W-9s, and token-based design system foundations.',
         restricted: false
       };
     }
@@ -106,7 +112,7 @@ export class AiChatService {
         filter: 'design-systems',
         relatedProjectIds: ['teradata'],
         response:
-          'At Teradata, Robert worked as a Design Systems Architect and Front-End Developer, leading multi-brand design system architecture across Figma and Angular. He implemented CSS variable token architecture for brand switching, dark mode, accessibility alignment, and scalable Storybook/Napsack handoff.',
+          'At Teradata, I led multi-brand design system architecture across Figma and Angular. I used CSS variables to support brand switching, dark mode, and accessibility, and used Storybook and Napsack for handoff.',
         restricted: false
       };
     }
@@ -116,7 +122,7 @@ export class AiChatService {
         filter: 'healthcare-ux',
         relatedProjectIds: ['bd'],
         response:
-          'At BD/CareFusion, Robert served as a Senior Lead Product Designer and Front-End Architect across global healthcare platforms. He led multi-brand design systems, built atomic Angular component libraries, standardized accessibility and theming, and supported HIPAA-aligned internal product experiences.',
+          'At BD/CareFusion, I led product design and front-end architecture for healthcare platforms. I developed multi-brand design systems and Angular component libraries, and standardized accessibility and theming for internal products in HIPAA-regulated settings.',
         restricted: false
       };
     }
@@ -126,7 +132,7 @@ export class AiChatService {
         filter: 'enterprise-platform',
         relatedProjectIds: ['servicenow'],
         response:
-          'At ServiceNow, Robert worked as a senior UI designer and front-end developer, creating scalable style-guide systems and reusable SCSS components for workflow products including Visual Task Boards.',
+          'At ServiceNow, I designed and coded reusable style guides and SCSS components for workflow products, including Visual Task Boards.',
         restricted: false
       };
     }
@@ -136,7 +142,7 @@ export class AiChatService {
         filter: 'automotive-crm',
         relatedProjectIds: ['dealersocket'],
         response:
-          'At DealerSocket, Robert led CRM redesign work across UX and front-end implementation, modernizing legacy flows with responsive Angular, SCSS, and Kendo/Telerik patterns for automotive sales teams.',
+          'At DealerSocket, I led UX and front-end development on a CRM redesign for automotive sales teams. I modernized legacy flows with responsive Angular, SCSS, and Kendo/Telerik components.',
         restricted: false
       };
     }
@@ -146,7 +152,7 @@ export class AiChatService {
         filter: 'enterprise-platform',
         relatedProjectIds: ['cisco'],
         response:
-          'At MaintenanceNet/Cisco, Robert designed and developed ServiceExchange quoting and contract workflow interfaces, with emphasis on cross-browser UX, prototyping, and high-performance enterprise workflows.',
+          'At MaintenanceNet/Cisco, I designed and built ServiceExchange interfaces for quoting and contract workflows. I prototyped across browsers and focused on performance for daily use.',
         restricted: false
       };
     }
@@ -156,7 +162,7 @@ export class AiChatService {
         filter: 'healthcare-ux',
         relatedProjectIds: ['bisvine'],
         response:
-          'BisVine is Robert’s healthcare EMR/EHR example for allied health practices, including acupuncture, chiropractic, and massage. The work focused on accessible workflows, clear clinical information structure, and modern healthcare UX.',
+          'I worked on BisVine, an EMR/EHR for allied health practices such as acupuncture, chiropractic, and massage. I focused on accessible workflows and clear clinical information.',
         restricted: false
       };
     }
@@ -166,7 +172,7 @@ export class AiChatService {
         filter: 'gov-healthcare',
         relatedProjectIds: ['myhealthevet'],
         response:
-          'MyHealtheVet is Robert’s government healthcare UX example, focused on accessible service clarity, veteran-facing information architecture, and persona-aware flows for public-sector healthcare experiences.',
+          'On MyHealtheVet, I worked on making public-sector healthcare information easier to find and use for veterans.',
         restricted: false
       };
     }
@@ -176,18 +182,27 @@ export class AiChatService {
         filter: 'fintech',
         relatedProjectIds: ['trowe'],
         response:
-          'Trowe is Robert’s fintech-focused product UI example, highlighting planning UX, confidence-building data presentation, and persona segmentation for investment and portfolio planning experiences.',
+          'For T. Rowe Price, I designed investment planning concepts, using different investor personas to decide what data to show and when.',
         restricted: false
       };
     }
 
-    if (this.matchesAny(input, ['design system', 'design systems', 'token', 'storybook', 'component library'])) {
+    if (
+      this.matchesAny(input, ['design system', 'token', 'storybook', 'component library', 'component libraries']) ||
+      /\breact(?:\.?js)?\b/.test(input)
+    ) {
       return {
         filter: 'design-systems',
         relatedProjectIds: ['teradata', 'bd', 'rimini'],
         response:
-          'These are the related projects Robert has worked on for design systems: Teradata, BD, and Rimini. They show tokenized theming, scalable component architecture, and design-to-code execution.',
-        restricted: false
+          'I built design systems for Teradata, BD, and Rimini, and my component work spans Angular and React. Most recently I connected three product libraries through Figma MCP and Code Connect. I wrote guidelines so AI workers could use the right components and tokens for ERP demos.',
+        restricted: false,
+        caseStudyFragment: AGENTIC_ERP_CASE_STUDY.fragment,
+        action: {
+          label: 'See more design system projects',
+          filter: 'design-systems',
+          prompt
+        }
       };
     }
 
@@ -196,7 +211,7 @@ export class AiChatService {
         filter: 'healthcare-ux',
         relatedProjectIds: ['bd', 'bisvine', 'myhealthevet'],
         response:
-          'These are the strongest healthcare-aligned examples from Robert’s work: BD, Bisvine EHR, and MyHealtheVet. They focus on regulated UX, clarity under pressure, and persona-led flow design.',
+          'My healthcare work includes BD, BisVine EHR, and MyHealtheVet. I designed workflows around what clinical teams, patients, and veterans need to find and do.',
         restricted: false
       };
     }
@@ -206,7 +221,7 @@ export class AiChatService {
         filter: 'ai-workflows',
         relatedProjectIds: ['rimini', 'teradata'],
         response:
-          'For AI-enabled work, Robert’s best matches are Rimini and Teradata. These projects highlight conversational workflows, role-aware UX, and intelligent task routing.',
+          'My AI work includes conversational ERP workflows and document processing at Rimini. I also built a pipeline that connects three design systems to the agents building ERP demos.',
         restricted: false
       };
     }
@@ -216,7 +231,7 @@ export class AiChatService {
         filter: 'angular-front-end',
         relatedProjectIds: ['teradata', 'bd', 'servicenow', 'dealersocket', 'snh-ncc'],
         response:
-          'For front-end and Angular execution, these projects are most relevant: Teradata, BD, ServiceNow, DealerSocket, and SNH/NCC. They show end-to-end UX to production implementation.',
+          'See my front-end work at Teradata, BD, ServiceNow, DealerSocket, and SNH/NCC. These projects show how I take UX designs through to implementation.',
         restricted: false
       };
     }
@@ -226,7 +241,7 @@ export class AiChatService {
         filter: 'automotive-crm',
         relatedProjectIds: ['snh-ncc', 'dealersocket'],
         response:
-          'For automotive and CRM work, Robert’s key examples are SNH/NCC and DealerSocket, focused on role-based workflows for sales, finance, and operations.',
+          'I designed automotive CRM workflows at SNH/NCC and DealerSocket for sales, finance, and operations teams.',
         restricted: false
       };
     }
@@ -236,7 +251,7 @@ export class AiChatService {
         filter: 'gov-healthcare',
         relatedProjectIds: ['myhealthevet'],
         response:
-          'For government healthcare UX, MyHealtheVet is the primary match. It shows service clarity, accessibility, and persona-aware information architecture.',
+          'MyHealtheVet is my public-sector healthcare example. I worked on accessible navigation and clearer information for veterans.',
         restricted: false
       };
     }
@@ -246,7 +261,7 @@ export class AiChatService {
         filter: 'fintech',
         relatedProjectIds: ['trowe'],
         response:
-          'For fintech-focused product UI, Trowe is the best match. It demonstrates planning UX, confidence-building data presentation, and persona segmentation.',
+          'My T. Rowe Price work shows how I designed financial planning interfaces for different investor personas.',
         restricted: false
       };
     }
@@ -256,7 +271,7 @@ export class AiChatService {
         filter: 'enterprise-platform',
         relatedProjectIds: ['servicenow', 'cisco', 'rimini'],
         response:
-          'For enterprise platform patterns, Robert’s strongest examples are ServiceNow, Cisco, and Rimini, with emphasis on operational UX and scalable interaction systems.',
+          'See my work at ServiceNow, Cisco, and Rimini for operational workflows and reusable interaction patterns.',
         restricted: false
       };
     }
@@ -280,7 +295,7 @@ export class AiChatService {
         filter: 'all',
         relatedProjectIds: ['rimini', 'trowe', 'teradata', 'bd', 'bisvine', 'myhealthevet', 'snh-ncc', 'servicenow', 'dealersocket', 'cisco'],
         response:
-          'Here is a curated view of Robert’s relevant work. I can narrow this to design systems, healthcare UX, AI workflows, Angular implementation, fintech, or automotive CRM if you want a focused view.',
+          'Here are a few of my projects. Ask me about design systems, healthcare UX, AI workflows, Angular, fintech, or automotive CRM to see examples in that area.',
         restricted: false
       };
     }
