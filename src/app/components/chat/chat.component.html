@@ -61,14 +61,16 @@
 
   <ng-template #promptForm>
     <form class="prompt-wrap" (ngSubmit)="sendMessage()">
-      <input
-        type="text"
-        [(ngModel)]="userInput"
-        name="prompt"
-        placeholder="Ask a question..."
-        [disabled]="loading"
-        aria-label="Ask portfolio assistant"
-      />
+      <div class="prompt-field">
+        <input
+          type="text"
+          [(ngModel)]="userInput"
+          name="prompt"
+          placeholder="Ask a question..."
+          [disabled]="loading"
+          aria-label="Ask portfolio assistant"
+        />
+      </div>
       <button type="submit" [disabled]="loading || !userInput.trim()">Ask</button>
     </form>
   </ng-template>

@@ -154,20 +154,38 @@
   margin: 0;
 }
 
-.prompt-wrap input {
+.prompt-field {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border-radius: 0.375rem;
+}
+
+.prompt-field input {
   min-width: 0;
   width: 100%;
   min-height: 2.75rem;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--border-strong);
-  border-radius: 0.375rem;
+  border-radius: inherit;
   background: var(--bg-main);
   color: var(--text-primary);
   font: inherit;
 }
 
-.prompt-wrap input::placeholder {
+.prompt-field input::placeholder {
   color: var(--text-secondary);
+}
+
+.chat-shell-hero .prompt-field input:enabled:placeholder-shown:not(:focus) {
+  border-color: color-mix(in srgb, var(--primary) 80%, var(--border-strong));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent),
+    0 0 0.75rem color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.prompt-field input:focus {
+  border-color: var(--primary);
 }
 
 .prompt-wrap button,
@@ -243,6 +261,32 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .chat-shell-hero:has(.empty-chat-welcome) .prompt-field:has(input:enabled:placeholder-shown:not(:focus))::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--primary);
+    border-radius: 0.5rem;
+    pointer-events: none;
+    content: '';
+    animation: prompt-ring 3.2s ease-out infinite;
+  }
+
+  @keyframes prompt-ring {
+    0%, 100% {
+      inset: 0;
+      opacity: 0;
+    }
+
+    18% {
+      opacity: 0.8;
+    }
+
+    65% {
+      inset: -0.375rem;
+      opacity: 0;
+    }
+  }
+
   .typing span {
     animation: pulse 850ms infinite alternate ease-in-out;
   }
