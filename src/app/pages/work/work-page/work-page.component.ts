@@ -274,7 +274,7 @@ export class WorkPageComponent implements OnInit, OnChanges {
     },
     {
       id: 'trowe',
-      company: 'Trowe Price',
+      company: 'T. Rowe Price',
       title: 'Financial Planning UI Concepts',
       role: 'Product Designer',
       timeframe: 'Concept + Prototype Work',
@@ -289,6 +289,12 @@ export class WorkPageComponent implements OnInit, OnChanges {
         'Focused on trust signals, comprehension, and guided action'
       ],
       images: [
+        'ui-examples/TrowePrice/Frame%202147250940.svg',
+        'ui-examples/TrowePrice/Frame%202147250769.svg',
+        'ui-examples/TrowePrice/investment-plan-glidepath-2.svg',
+        'ui-examples/TrowePrice/investment-plan-glidepath-1.svg',
+        'ui-examples/TrowePrice/investment-plan-glidepath.svg',
+        'ui-examples/TrowePrice/Income%20Solver%20-%20Dashboard.svg',
         'ui-examples/TrowePrice/Accounts%20%26%20assets.webp',
         'ui-examples/TrowePrice/Quick%20Start%20Option%202-B.webp',
         'ui-examples/TrowePrice/Quick%20Start%20Option%202-B-1.webp',
@@ -301,7 +307,7 @@ export class WorkPageComponent implements OnInit, OnChanges {
     }
   ];
 
-  private readonly order = ['rimini', 'trowe', 'teradata', 'bd', 'bisvine', 'myhealthevet', 'snh-ncc', 'servicenow', 'dealersocket', 'cisco'];
+  private readonly order = ['trowe', 'rimini', 'teradata', 'bd', 'bisvine', 'myhealthevet', 'snh-ncc', 'servicenow', 'dealersocket', 'cisco'];
 
   private readonly filterToProjectIds: Record<Exclude<WorkFilterKey, 'all'>, string[]> = {
     'design-systems': ['teradata', 'bd', 'rimini'],
